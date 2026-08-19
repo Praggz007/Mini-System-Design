@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>User Management & File Sharing System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="hero-shell">
+        <section class="hero-card">
+            <span class="eyebrow">Secure Flask Platform</span>
+            <h1>User Management &amp; File Sharing System</h1>
+            <p class="subtitle">
+                Securely manage user accounts, organize access, and upload or share files
+                through a simple, dependable web interface.
+            </p>
+
+            <div class="hero-actions">
+                {% if session.get('user_id') %}
+                    <a class="btn btn-primary" href="{{ url_for('dashboard') }}">Go to Dashboard</a>
+                    <a class="btn btn-secondary" href="{{ url_for('logout') }}">Log Out</a>
+                {% else %}
+                    <a class="btn btn-primary" href="{{ url_for('login') }}">Login</a>
+                    <a class="btn btn-secondary" href="{{ url_for('register') }}">Sign Up</a>
+                {% endif %}
+            </div>
+        </section>
+    </main>
+</body>
+</html>

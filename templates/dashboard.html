@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>User Dashboard | User Management System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="hero-shell">
+        <section class="hero-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
+                <span class="user-card-badge">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                    Logged in as {{ session.get('username', 'User') }}
+                </span>
+                {% set role = user.role if user else session.get('role', 'Regular User') %}
+                <span class="eyebrow {{ 'eyebrow-admin' if role == 'Admin' else '' }}" style="margin: 0;">
+                    Role: {{ role }}
+                </span>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-messages">
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category if category != 'message' else 'info' }}">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline>
+                                </svg>
+                                <span>{{ message }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <div class="profile-header-card">
+                <div class="avatar-container">
+                    {% if user and user.profile_picture %}
+                        <img src="{{ url_for('uploaded_file', filename=user.profile_picture) }}" alt="Profile Avatar" class="profile-avatar-img">
+                    {% elif session.get('profile_picture') %}
+                        <img src="{{ url_for('uploaded_file', filename=session.get('profile_picture')) }}" alt="Profile Avatar" class="profile-avatar-img">
+                    {% else %}
+                        <div class="profile-avatar-placeholder">
+                            {{ (session.get('username') or 'U')[0] | upper }}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="profile-header-info">
+                    <h1>Welcome back, {{ session.get('username') }}!</h1>
+                    <p class="subtitle" style="margin-top: 0.5rem;">
+                        You are logged in as <strong style="color: #b85c38;">{{ role }}</strong>. Securely upload, organize, and manage your account files.
+                    </p>
+                </div>
+            </div>
+
+            <div class="user-details">
+                <div class="detail-item">
+                    <span>Username</span>
+                    <strong>{{ user.username if user else session.get('username') }}</strong>
+                </div>
+                <div class="detail-item">
+                    <span>Email Address</span>
+                    <strong>{{ user.email if user else session.get('email', 'N/A') }}</strong>
+                </div>
+                <div class="detail-item">
+                    <span>Account Privilege</span>
+                    <strong>{{ role }}</strong>
+                </div>
+            </div>
+
+            <div class="hero-actions">
+                <a class="btn btn-primary" href="{{ url_for('upload') }}">Upload Files</a>
+                {% if role == 'Admin' %}
+                    <a class="btn btn-secondary" href="{{ url_for('admin_users') }}" style="border-color: #b85c38; color: #b85c38;">Admin Panel</a>
+                {% endif %}
+                <a class="btn btn-secondary" href="{{ url_for('logout') }}">Log Out</a>
+            </div>
+        </section>
+    </main>
+</body>
+</html>
+
